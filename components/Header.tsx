@@ -20,6 +20,9 @@ import {
   ShieldCheck,
   Menu,
   X,
+  MonitorPlay,
+  LogIn,
+  UserRound,
 } from "lucide-react";
 import {
   DropdownMenu,
@@ -87,29 +90,49 @@ export function Header() {
   const router = useRouter();
   const { t } = useLanguage();
   const [isAdmin, setIsAdmin] = useState(false);
+  const [platformUser, setPlatformUser] = useState<{ firstName: string; lastName: string } | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  
+
   const navigationItems = getNavigationItems(t);
+  // Approved platform users (and admins, for preview) get the extra "Platform" menu
+  const hasPlatformAccess = isAdmin || !!platformUser;
 
   useEffect(() => {
-    const checkAdminSession = async () => {
+    const checkSessions = async () => {
       try {
-        const response = await fetch("/api/auth/session");
-        if (response.ok) {
-          setIsAdmin(true);
+        const [adminResponse, userResponse] = await Promise.all([
+          fetch("/api/auth/session"),
+          fetch("/api/account/session"),
+        ]);
+        setIsAdmin(adminResponse.ok);
+        if (userResponse.ok) {
+          const data = await userResponse.json();
+          setPlatformUser(data.user);
         } else {
-          setIsAdmin(false);
+          setPlatformUser(null);
         }
       } catch (error) {
         setIsAdmin(false);
+        setPlatformUser(null);
       } finally {
         setIsLoading(false);
       }
     };
 
-    checkAdminSession();
+    checkSessions();
   }, [pathname]);
+
+  const handleUserLogout = async () => {
+    try {
+      await fetch("/api/account/logout", { method: "POST" });
+      setPlatformUser(null);
+      router.push("/");
+      router.refresh();
+    } catch (error) {
+      console.error("Logout error:", error);
+    }
+  };
 
   const handleLogout = async () => {
     try {
@@ -207,6 +230,55 @@ export function Header() {
                 );
               }
             })}
+
+            {/* Platform menu - only for approved users / admins */}
+            {!isLoading && hasPlatformAccess && (
+              <Link
+                href="/platform"
+                className={cn(
+                  "flex items-center gap-1 px-3 py-2 text-sm font-medium rounded-md transition-colors",
+                  pathname.startsWith("/platform")
+                    ? "bg-primary text-primary-foreground"
+                    : "text-primary bg-primary/10 hover:bg-primary/20"
+                )}
+              >
+                <MonitorPlay className="size-4" />
+                <span>{t("nav.platform")}</span>
+              </Link>
+            )}
+
+            {/* Platform user account */}
+            {!isLoading && platformUser && (
+              <DropdownMenu>
+                <DropdownMenuTrigger asChild>
+                  <Button variant="ghost" size="sm" className="flex items-center gap-1 text-muted-foreground hover:text-foreground">
+                    <UserRound className="size-4" />
+                    <span className="max-w-[120px] truncate">{platformUser.firstName}</span>
+                    <ChevronDown className="size-3" />
+                  </Button>
+                </DropdownMenuTrigger>
+                <DropdownMenuContent align="end" className="w-48">
+                  <div className="px-2 py-1.5 text-sm font-medium truncate">
+                    {platformUser.firstName} {platformUser.lastName}
+                  </div>
+                  <DropdownMenuItem onClick={handleUserLogout} className="cursor-pointer">
+                    <LogOut className="size-4" />
+                    <span>{t("nav.logout")}</span>
+                  </DropdownMenuItem>
+                </DropdownMenuContent>
+              </DropdownMenu>
+            )}
+
+            {/* Login button for visitors */}
+            {!isLoading && !platformUser && !isAdmin && (
+              <Link
+                href="/login"
+                className="ml-1 flex items-center gap-1 px-3 py-2 text-sm font-medium rounded-md border border-primary/30 text-primary hover:bg-primary/10 transition-colors"
+              >
+                <LogIn className="size-4" />
+                <span>{t("nav.login")}</span>
+              </Link>
+            )}
 
             {/* Admin button if logged in */}
             {!isLoading && isAdmin && (
@@ -311,6 +383,51 @@ export function Header() {
                   );
                 }
               })}
+
+              {/* Platform menu - mobile */}
+              {!isLoading && hasPlatformAccess && (
+                <Link
+                  href="/platform"
+                  onClick={closeMobileMenu}
+                  className={cn(
+                    "flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-md transition-colors",
+                    pathname.startsWith("/platform")
+                      ? "bg-primary text-primary-foreground"
+                      : "text-primary bg-primary/10"
+                  )}
+                >
+                  <MonitorPlay className="size-4" />
+                  <span>{t("nav.platform")}</span>
+                </Link>
+              )}
+
+              {/* Platform user account - mobile */}
+              {!isLoading && platformUser && (
+                <button
+                  onClick={() => {
+                    handleUserLogout();
+                    closeMobileMenu();
+                  }}
+                  className="flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-md text-muted-foreground hover:text-foreground hover:bg-accent transition-colors"
+                >
+                  <LogOut className="size-4" />
+                  <span>
+                    {t("nav.logout")} ({platformUser.firstName})
+                  </span>
+                </button>
+              )}
+
+              {/* Login - mobile */}
+              {!isLoading && !platformUser && !isAdmin && (
+                <Link
+                  href="/login"
+                  onClick={closeMobileMenu}
+                  className="flex items-center gap-2 px-3 py-2 text-sm font-medium rounded-md text-primary border border-primary/30"
+                >
+                  <LogIn className="size-4" />
+                  <span>{t("nav.login")}</span>
+                </Link>
+              )}
 
               {/* Admin button if logged in - mobile */}
               {!isLoading && isAdmin && (

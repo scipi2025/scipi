@@ -21,6 +21,12 @@ const nextConfig: NextConfig = {
       },
     ],
   },
+  async redirects() {
+    return [
+      // Single login page for admins and platform users
+      { source: "/account/login", destination: "/login", permanent: false },
+    ];
+  },
 };
 
 export default nextConfig;

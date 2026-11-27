@@ -39,6 +39,57 @@ const translations: Record<Language, Record<string, string>> = {
     "nav.admin": "Admin",
     "nav.logout": "Deconectare",
     "nav.news": "Noutăți",
+    "nav.platform": "Platformă",
+    "nav.login": "Autentificare",
+
+    // Platform accounts (register / login)
+    "account.email": "Email",
+    "account.password": "Parolă",
+    "account.passwordConfirm": "Confirmă parola",
+    "account.firstName": "Prenume",
+    "account.lastName": "Nume",
+    "account.phone": "Telefon (opțional)",
+    "account.institution": "Instituție / afiliere (opțional)",
+    "account.login.title": "Autentificare",
+    "account.login.subtitle": "Intră în contul tău pentru a accesa platforma SCIPI.",
+    "account.login.submit": "Intră în cont",
+    "account.login.loading": "Se conectează...",
+    "account.login.noAccount": "Nu ai cont?",
+    "account.login.registerLink": "Creează un cont",
+    "account.register.title": "Creează un cont",
+    "account.register.subtitle":
+      "După înregistrare, contul tău va fi verificat de un administrator. Vei putea intra pe platformă după aprobare.",
+    "account.register.submit": "Trimite cererea de cont",
+    "account.register.loading": "Se trimite...",
+    "account.register.hasAccount": "Ai deja cont?",
+    "account.register.loginLink": "Intră în cont",
+    "account.register.passwordHint": "Minim 8 caractere",
+    "account.register.gdpr": "Sunt de acord cu prelucrarea datelor personale conform",
+    "account.register.privacyLink": "Politicii de confidențialitate",
+    "account.register.success.title": "Cerere trimisă!",
+    "account.register.success.text":
+      "Contul tău a fost creat și așteaptă aprobarea unui administrator. După aprobare te poți autentifica cu emailul și parola alese.",
+    "account.register.success.back": "Înapoi la pagina principală",
+    "account.error.invalid_input": "Te rugăm să completezi corect toate câmpurile obligatorii.",
+    "account.error.email_taken": "Există deja un cont cu acest email.",
+    "account.error.password_mismatch": "Parolele nu coincid.",
+    "account.error.password_short": "Parola trebuie să aibă minim 8 caractere.",
+    "account.error.gdpr": "Trebuie să fii de acord cu prelucrarea datelor personale.",
+    "account.error.invalid_credentials": "Email sau parolă incorectă.",
+    "account.error.account_pending":
+      "Contul tău așteaptă aprobarea administratorului. Vei putea intra după ce este aprobat.",
+    "account.error.account_rejected":
+      "Cererea ta de cont nu a fost aprobată. Pentru detalii, te rugăm să ne contactezi.",
+    "account.error.server_error": "A apărut o eroare. Te rugăm să încerci din nou.",
+
+    // Platform area (approved users only)
+    "platform.title": "Platforma SCIPI",
+    "platform.subtitle": "Materiale disponibile exclusiv pentru utilizatorii aprobați.",
+    "platform.welcome": "Bun venit",
+    "platform.adminPreview": "Vizualizezi platforma ca administrator.",
+    "platform.videos": "Înregistrări video",
+    "platform.duration": "Durată",
+    "platform.videoError": "Videoul nu a putut fi încărcat. Te rugăm să reîncerci.",
 
     // Homepage
     "home.hero.subtitle":
@@ -315,6 +366,57 @@ const translations: Record<Language, Record<string, string>> = {
     "nav.admin": "Admin",
     "nav.logout": "Logout",
     "nav.news": "News",
+    "nav.platform": "Platform",
+    "nav.login": "Log in",
+
+    // Platform accounts (register / login)
+    "account.email": "Email",
+    "account.password": "Password",
+    "account.passwordConfirm": "Confirm password",
+    "account.firstName": "First name",
+    "account.lastName": "Last name",
+    "account.phone": "Phone (optional)",
+    "account.institution": "Institution / affiliation (optional)",
+    "account.login.title": "Log in",
+    "account.login.subtitle": "Sign in to your account to access the SRIID platform.",
+    "account.login.submit": "Log in",
+    "account.login.loading": "Signing in...",
+    "account.login.noAccount": "Don't have an account?",
+    "account.login.registerLink": "Create an account",
+    "account.register.title": "Create an account",
+    "account.register.subtitle":
+      "After you register, your account will be reviewed by an administrator. You will be able to access the platform once it is approved.",
+    "account.register.submit": "Submit account request",
+    "account.register.loading": "Submitting...",
+    "account.register.hasAccount": "Already have an account?",
+    "account.register.loginLink": "Log in",
+    "account.register.passwordHint": "At least 8 characters",
+    "account.register.gdpr": "I agree to the processing of my personal data in accordance with the",
+    "account.register.privacyLink": "Privacy Policy",
+    "account.register.success.title": "Request submitted!",
+    "account.register.success.text":
+      "Your account has been created and is awaiting approval by an administrator. Once approved, you can log in with the email and password you chose.",
+    "account.register.success.back": "Back to home page",
+    "account.error.invalid_input": "Please fill in all required fields correctly.",
+    "account.error.email_taken": "An account with this email already exists.",
+    "account.error.password_mismatch": "Passwords do not match.",
+    "account.error.password_short": "The password must be at least 8 characters long.",
+    "account.error.gdpr": "You must agree to the processing of your personal data.",
+    "account.error.invalid_credentials": "Incorrect email or password.",
+    "account.error.account_pending":
+      "Your account is awaiting administrator approval. You will be able to log in once it is approved.",
+    "account.error.account_rejected":
+      "Your account request was not approved. Please contact us for details.",
+    "account.error.server_error": "An error occurred. Please try again.",
+
+    // Platform area (approved users only)
+    "platform.title": "SRIID Platform",
+    "platform.subtitle": "Materials available exclusively to approved users.",
+    "platform.welcome": "Welcome",
+    "platform.adminPreview": "You are viewing the platform as an administrator.",
+    "platform.videos": "Video recordings",
+    "platform.duration": "Duration",
+    "platform.videoError": "The video could not be loaded. Please try again.",
 
     // Homepage
     "home.hero.subtitle":

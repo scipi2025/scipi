@@ -13,6 +13,7 @@ import {
   LogOut,
   Home,
   UserPlus,
+  UserCheck,
   Image as ImageIcon,
   Newspaper,
   Send,
@@ -49,6 +50,11 @@ const navigationItems = [
     title: "Noutăți",
     href: "/admin/news",
     icon: Newspaper,
+  },
+  {
+    title: "Utilizatori Platformă",
+    href: "/admin/users",
+    icon: UserCheck,
   },
   {
     title: "Cereri Membri",

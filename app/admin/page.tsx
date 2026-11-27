@@ -40,7 +40,7 @@ export default async function AdminDashboardPage() {
   // If not authenticated, redirect to login
   if (!admin) {
     const { redirect } = await import('next/navigation');
-    redirect('/admin/login');
+    redirect('/login?next=/admin');
     return null; // TypeScript needs this
   }
   

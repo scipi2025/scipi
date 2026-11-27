@@ -32,6 +32,41 @@ model Session {
   @@map("sessions")
 }
 
+// Platform user (registers publicly, gets access after admin approval)
+model User {
+  id           String        @id @default(cuid())
+  email        String        @unique
+  passwordHash String
+  firstName    String
+  lastName     String
+  phone        String?
+  institution  String?
+  status       String        @default("pending") // pending | approved | rejected
+  gdprConsent  Boolean       @default(false)
+  reviewedAt   DateTime?
+  reviewedBy   String?       // admin email that approved/rejected
+  lastLoginAt  DateTime?
+  createdAt    DateTime      @default(now())
+  updatedAt    DateTime      @updatedAt
+  sessions     UserSession[]
+
+  @@index([status])
+  @@index([createdAt])
+  @@map("users")
+}
+
+model UserSession {
+  id        String   @id @default(cuid())
+  userId    String
+  token     String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("user_sessions")
+}
+
 model Partner {
   id            String   @id @default(cuid())
   name          String

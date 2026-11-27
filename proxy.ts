@@ -5,30 +5,33 @@ import { verifyToken } from '@/lib/auth';
 export default function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
-  // Allow access to login page
+  // Single login page for admins and platform users
+  const loginUrl = (next: string) =>
+    new URL(`/login?next=${encodeURIComponent(next)}`, request.url);
+
+  // Old admin login URL -> unified login (or straight to the dashboard if already logged in)
   if (pathname === '/admin/login') {
-    // If already authenticated, redirect to admin dashboard
     const token = request.cookies.get('auth-token')?.value;
     if (token && verifyToken(token)) {
       return NextResponse.redirect(new URL('/admin', request.url));
     }
-    return NextResponse.next();
+    return NextResponse.redirect(loginUrl('/admin'));
   }
 
-  // Protect all /admin routes (except login)
+  // Protect all /admin routes
   if (pathname.startsWith('/admin')) {
     const token = request.cookies.get('auth-token')?.value;
 
     // No token found
     if (!token) {
-      return NextResponse.redirect(new URL('/admin/login', request.url));
+      return NextResponse.redirect(loginUrl(pathname));
     }
 
     // Verify token
     const payload = verifyToken(token);
     if (!payload) {
       // Invalid token, redirect to login and clear cookie
-      const response = NextResponse.redirect(new URL('/admin/login', request.url));
+      const response = NextResponse.redirect(loginUrl(pathname));
       response.cookies.delete('auth-token');
       return response;
     }

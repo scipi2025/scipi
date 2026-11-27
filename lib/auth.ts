@@ -41,6 +41,10 @@ export function generateToken(payload: JWTPayload): string {
 export function verifyToken(token: string): JWTPayload | null {
   try {
     const decoded = jwt.verify(token, JWT_SECRET) as JWTPayload;
+    // Only admin tokens carry adminId; reject anything else (e.g. platform user tokens)
+    if (!decoded || typeof decoded !== 'object' || !decoded.adminId) {
+      return null;
+    }
     return decoded;
   } catch (error) {
     return null;

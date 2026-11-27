@@ -135,7 +135,7 @@ export default async function AdminTrafficPage() {
   const admin = await getCurrentAdmin().catch(() => null);
 
   if (!admin) {
-    redirect("/admin/login");
+    redirect("/login?next=/admin/traffic");
   }
 
   const data = await getTrafficData();
