@@ -160,10 +160,10 @@ export default function AdminUsersPage() {
                     <TableHead>Nume</TableHead>
                     <TableHead>Email</TableHead>
                     <TableHead className="hidden lg:table-cell">Instituție</TableHead>
-                    <TableHead className="hidden xl:table-cell">Telefon</TableHead>
+                    <TableHead className="hidden 2xl:table-cell">Telefon</TableHead>
                     <TableHead>Înregistrat</TableHead>
                     <TableHead>Status</TableHead>
-                    <TableHead className="hidden xl:table-cell">Ultima conectare</TableHead>
+                    <TableHead className="hidden 2xl:table-cell">Ultima conectare</TableHead>
                     <TableHead className="text-right">Acțiuni</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -177,7 +177,7 @@ export default function AdminUsersPage() {
                         </TableCell>
                         <TableCell>{user.email}</TableCell>
                         <TableCell className="hidden lg:table-cell">{user.institution || "—"}</TableCell>
-                        <TableCell className="hidden xl:table-cell">{user.phone || "—"}</TableCell>
+                        <TableCell className="hidden 2xl:table-cell">{user.phone || "—"}</TableCell>
                         <TableCell>{formatDate(user.createdAt)}</TableCell>
                         <TableCell>
                           <div className="flex flex-col gap-1">
@@ -189,7 +189,7 @@ export default function AdminUsersPage() {
                             )}
                           </div>
                         </TableCell>
-                        <TableCell className="hidden xl:table-cell">{formatDate(user.lastLoginAt)}</TableCell>
+                        <TableCell className="hidden 2xl:table-cell">{formatDate(user.lastLoginAt)}</TableCell>
                         <TableCell className="text-right">
                           <div className="flex justify-end gap-2">
                             {user.status !== "approved" && (
