@@ -14,6 +14,7 @@ import {
   Home,
   UserPlus,
   UserCheck,
+  MonitorPlay,
   Image as ImageIcon,
   Newspaper,
   Send,
@@ -55,6 +56,11 @@ const navigationItems = [
     title: "Utilizatori Platformă",
     href: "/admin/users",
     icon: UserCheck,
+  },
+  {
+    title: "Conținut Platformă",
+    href: "/admin/platform",
+    icon: MonitorPlay,
   },
   {
     title: "Cereri Membri",

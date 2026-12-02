@@ -7,8 +7,11 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Checkbox } from "@/components/ui/checkbox";
+import { NativeSelect } from "@/components/ui/native-select";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { useLanguage } from "@/lib/language-context";
+import { sortedCountries } from "@/lib/countries";
+import { OTHER_SPECIALTY, sortedSpecialties } from "@/lib/medical-specialties";
 
 const emptyForm = {
   firstName: "",
@@ -16,19 +19,23 @@ const emptyForm = {
   email: "",
   phone: "",
   institution: "",
+  country: "",
+  specialty: "",
+  specialtyOther: "",
   password: "",
   passwordConfirm: "",
 };
 
 export function RegisterPageClient() {
-  const { t } = useLanguage();
+  const { t, language } = useLanguage();
   const [form, setForm] = useState(emptyForm);
-  const [gdprConsent, setGdprConsent] = useState(false);
+  const [healthProfessional, setHealthProfessional] = useState(false);
+  const [termsAccepted, setTermsAccepted] = useState(false);
   const [errorKey, setErrorKey] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [success, setSuccess] = useState(false);
 
-  const update = (field: keyof typeof emptyForm) => (e: React.ChangeEvent<HTMLInputElement>) =>
+  const update = (field: keyof typeof emptyForm) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setForm((prev) => ({ ...prev, [field]: e.target.value }));
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -37,7 +44,9 @@ export function RegisterPageClient() {
 
     if (form.password.length < 8) return setErrorKey("password_short");
     if (form.password !== form.passwordConfirm) return setErrorKey("password_mismatch");
-    if (!gdprConsent) return setErrorKey("gdpr");
+    if (form.specialty === OTHER_SPECIALTY && !form.specialtyOther.trim()) return setErrorKey("specialty_other");
+    if (!healthProfessional) return setErrorKey("health_professional");
+    if (!termsAccepted) return setErrorKey("terms");
 
     setIsLoading(true);
     try {
@@ -47,8 +56,12 @@ export function RegisterPageClient() {
         email: form.email,
         phone: form.phone,
         institution: form.institution,
+        country: form.country,
+        specialty: form.specialty,
+        specialtyOther: form.specialty === OTHER_SPECIALTY ? form.specialtyOther : null,
         password: form.password,
-        gdprConsent,
+        healthProfessional,
+        termsAccepted,
       };
       const response = await fetch("/api/account/register", {
         method: "POST",
@@ -64,7 +77,8 @@ export function RegisterPageClient() {
 
       setSuccess(true);
       setForm(emptyForm);
-      setGdprConsent(false);
+      setHealthProfessional(false);
+      setTermsAccepted(false);
     } catch {
       setErrorKey("server_error");
     } finally {
@@ -129,13 +143,49 @@ export function RegisterPageClient() {
 
               <div className="grid gap-4 sm:grid-cols-2">
                 <div className="space-y-2">
+                  <Label htmlFor="country">{t("account.country")} *</Label>
+                  <NativeSelect id="country" value={form.country} onChange={update("country")} required disabled={isLoading}>
+                    <option value="">{t("account.countryPlaceholder")}</option>
+                    {sortedCountries(language).map((country) => (
+                      <option key={country.code} value={country.code}>
+                        {language === "en" ? country.nameEn : country.nameRo}
+                      </option>
+                    ))}
+                  </NativeSelect>
+                </div>
+                <div className="space-y-2">
                   <Label htmlFor="phone">{t("account.phone")}</Label>
                   <Input id="phone" type="tel" autoComplete="tel" value={form.phone} onChange={update("phone")} disabled={isLoading} />
                 </div>
-                <div className="space-y-2">
-                  <Label htmlFor="institution">{t("account.institution")}</Label>
-                  <Input id="institution" autoComplete="organization" value={form.institution} onChange={update("institution")} disabled={isLoading} />
-                </div>
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="institution">{t("account.institution")} *</Label>
+                <Input id="institution" autoComplete="organization" value={form.institution} onChange={update("institution")} required minLength={2} disabled={isLoading} />
+              </div>
+
+              <div className="space-y-2">
+                <Label htmlFor="specialty">{t("account.specialty")} *</Label>
+                <NativeSelect id="specialty" value={form.specialty} onChange={update("specialty")} required disabled={isLoading}>
+                  <option value="">{t("account.specialtyPlaceholder")}</option>
+                  {sortedSpecialties(language).map((specialty) => (
+                    <option key={specialty.code} value={specialty.code}>
+                      {specialty[language]}
+                    </option>
+                  ))}
+                  <option value={OTHER_SPECIALTY}>{t("account.specialtyOtherOption")}</option>
+                </NativeSelect>
+                {form.specialty === OTHER_SPECIALTY && (
+                  <Input
+                    id="specialtyOther"
+                    aria-label={t("account.specialtyOther")}
+                    placeholder={t("account.specialtyOther")}
+                    value={form.specialtyOther}
+                    onChange={update("specialtyOther")}
+                    required
+                    disabled={isLoading}
+                  />
+                )}
               </div>
 
               <div className="grid gap-4 sm:grid-cols-2">
@@ -150,21 +200,39 @@ export function RegisterPageClient() {
                 </div>
               </div>
 
-              <div className="flex items-start gap-3 rounded-md border p-3">
-                <Checkbox
-                  id="gdprConsent"
-                  checked={gdprConsent}
-                  onCheckedChange={(checked) => setGdprConsent(checked === true)}
-                  disabled={isLoading}
-                  className="mt-0.5"
-                />
-                <Label htmlFor="gdprConsent" className="text-sm font-normal leading-relaxed block">
-                  {t("account.register.gdpr")}{" "}
-                  <Link href="/legal/privacy" target="_blank" className="text-primary hover:underline">
-                    {t("account.register.privacyLink")}
-                  </Link>
-                  . *
-                </Label>
+              <div className="space-y-3 rounded-md border p-3">
+                <div className="flex items-start gap-3">
+                  <Checkbox
+                    id="healthProfessional"
+                    checked={healthProfessional}
+                    onCheckedChange={(checked) => setHealthProfessional(checked === true)}
+                    disabled={isLoading}
+                    className="mt-0.5"
+                  />
+                  <Label htmlFor="healthProfessional" className="text-sm font-normal leading-relaxed block">
+                    {t("account.register.healthProfessional")} *
+                  </Label>
+                </div>
+                <div className="flex items-start gap-3">
+                  <Checkbox
+                    id="termsAccepted"
+                    checked={termsAccepted}
+                    onCheckedChange={(checked) => setTermsAccepted(checked === true)}
+                    disabled={isLoading}
+                    className="mt-0.5"
+                  />
+                  <Label htmlFor="termsAccepted" className="text-sm font-normal leading-relaxed block">
+                    {t("account.register.termsPrefix")}{" "}
+                    <Link href="/legal/terms" target="_blank" className="text-primary hover:underline">
+                      {t("account.register.termsLink")}
+                    </Link>{" "}
+                    {t("account.register.and")}{" "}
+                    <Link href="/legal/privacy" target="_blank" className="text-primary hover:underline">
+                      {t("account.register.privacyLink")}
+                    </Link>
+                    . *
+                  </Label>
+                </div>
               </div>
 
               {errorKey && (

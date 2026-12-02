@@ -1,17 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { z } from 'zod';
 import { prisma } from '@/lib/db';
 import { normalizeEmail, registerUser } from '@/lib/user-auth';
-
-const registerSchema = z.object({
-  firstName: z.string().trim().min(1).max(100),
-  lastName: z.string().trim().min(1).max(100),
-  email: z.string().trim().email().max(200),
-  phone: z.string().trim().max(40).optional().nullable(),
-  institution: z.string().trim().max(200).optional().nullable(),
-  password: z.string().min(8).max(200),
-  gdprConsent: z.literal(true),
-});
+import { registerSchema } from '@/lib/account-validation';
 
 // POST /api/account/register - public sign-up; the account stays "pending" until an admin approves it
 export async function POST(request: NextRequest) {

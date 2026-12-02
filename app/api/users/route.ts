@@ -3,6 +3,7 @@ import { z } from 'zod';
 import { prisma } from '@/lib/db';
 import { validateSession } from '@/lib/auth';
 import { deleteAllUserSessions, USER_STATUS } from '@/lib/user-auth';
+import { memberTypeValues } from '@/lib/membership';
 
 const publicFields = {
   id: true,
@@ -11,6 +12,14 @@ const publicFields = {
   lastName: true,
   phone: true,
   institution: true,
+  country: true,
+  specialty: true,
+  specialtyOther: true,
+  healthProfessional: true,
+  termsAcceptedAt: true,
+  isMember: true,
+  memberType: true,
+  memberUntil: true,
   status: true,
   gdprConsent: true,
   reviewedAt: true,
@@ -32,20 +41,35 @@ export async function GET(request: NextRequest) {
 
   try {
     const status = new URL(request.url).searchParams.get('status');
-    const where = status && status !== 'all' ? { status } : {};
+    const where =
+      status === 'members' ? { isMember: true } : status && status !== 'all' ? { status } : {};
 
-    const [users, grouped] = await Promise.all([
+    const [users, grouped, members] = await Promise.all([
       prisma.user.findMany({ where, orderBy: { createdAt: 'desc' }, select: publicFields }),
       prisma.user.groupBy({ by: ['status'], _count: { _all: true } }),
+      prisma.user.count({ where: { isMember: true } }),
     ]);
 
-    const counts: Record<string, number> = { pending: 0, approved: 0, rejected: 0, all: 0 };
+    const counts: Record<string, number> = { pending: 0, approved: 0, rejected: 0, all: 0, members };
     for (const row of grouped) {
       counts[row.status] = row._count._all;
       counts.all += row._count._all;
     }
 
-    return NextResponse.json({ users, counts });
+    // Show whether each user is on the newsletter list
+    const subscribed = new Set(
+      (
+        await prisma.newsletterSubscriber.findMany({
+          where: { email: { in: users.map((u) => u.email) }, active: true },
+          select: { email: true },
+        })
+      ).map((s) => s.email)
+    );
+
+    return NextResponse.json({
+      users: users.map((user) => ({ ...user, newsletter: subscribed.has(user.email) })),
+      counts,
+    });
   } catch (error) {
     console.error('Error fetching users:', error);
     return NextResponse.json({ error: 'Failed to fetch users' }, { status: 500 });
@@ -88,6 +112,46 @@ export async function PUT(request: NextRequest) {
   } catch (error) {
     console.error('Error updating user:', error);
     return NextResponse.json({ error: 'Failed to update user' }, { status: 500 });
+  }
+}
+
+const membershipSchema = z.object({
+  id: z.string().min(1),
+  isMember: z.boolean(),
+  memberType: z.enum(memberTypeValues).nullable().optional(),
+  memberUntil: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .nullable()
+    .optional(),
+});
+
+// PATCH /api/users - set SCIPI membership (type and valid-until date) for a user (admin only)
+export async function PATCH(request: NextRequest) {
+  const session = await requireAdmin(request);
+  if (!session) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+  const parsed = membershipSchema.safeParse(await request.json().catch(() => null));
+  if (!parsed.success) return NextResponse.json({ error: 'invalid_input' }, { status: 400 });
+
+  const { id, isMember, memberType, memberUntil } = parsed.data;
+  if (isMember && !memberType) return NextResponse.json({ error: 'member_type_required' }, { status: 400 });
+
+  try {
+    const user = await prisma.user.update({
+      where: { id },
+      data: {
+        isMember,
+        memberType: isMember ? memberType : null,
+        // stored as UTC midnight of the chosen day
+        memberUntil: isMember && memberUntil ? new Date(`${memberUntil}T00:00:00.000Z`) : null,
+      },
+      select: publicFields,
+    });
+    return NextResponse.json(user);
+  } catch (error) {
+    console.error('Error updating membership:', error);
+    return NextResponse.json({ error: 'Failed to update membership' }, { status: 500 });
   }
 }
 

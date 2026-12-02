@@ -43,7 +43,7 @@ export default function proxy(request: NextRequest) {
   // Protect admin API routes
   if (pathname.startsWith('/api/') && !pathname.startsWith('/api/auth/')) {
     // Check if this is an admin-only API route
-    const adminApiRoutes = ['/api/partners', '/api/projects', '/api/events', '/api/resources', '/api/upload'];
+    const adminApiRoutes = ['/api/partners', '/api/projects', '/api/events', '/api/resources', '/api/upload', '/api/admin/'];
     const isAdminRoute = adminApiRoutes.some(route => pathname.startsWith(route));
 
     if (isAdminRoute) {

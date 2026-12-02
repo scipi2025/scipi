@@ -25,6 +25,13 @@ const nextConfig: NextConfig = {
     return [
       // Single login page for admins and platform users
       { source: "/account/login", destination: "/login", permanent: false },
+      // sriid.com is often blocked or flagged on hospital networks: send every visit to scipi.ro
+      {
+        source: "/:path*",
+        has: [{ type: "host", value: "(www\\.)?sriid\\.com" }],
+        destination: "https://scipi.ro/:path*",
+        permanent: true,
+      },
     ];
   },
 };

@@ -21,6 +21,8 @@ const TEST_USER = {
   firstName: 'Utilizator',
   lastName: 'Test',
   institution: 'Spital Test',
+  country: 'RO',
+  specialty: 'boli_infectioase',
 };
 
 async function main() {
@@ -51,7 +53,11 @@ async function main() {
     firstName: TEST_USER.firstName,
     lastName: TEST_USER.lastName,
     institution: TEST_USER.institution,
+    country: TEST_USER.country,
+    specialty: TEST_USER.specialty,
+    healthProfessional: true,
     gdprConsent: true,
+    termsAcceptedAt: new Date(),
     status: 'pending',
     reviewedAt: null,
     reviewedBy: null,

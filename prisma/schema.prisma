@@ -9,11 +9,11 @@ datasource db {
 }
 
 model Admin {
-  id           String    @id @default(cuid())
-  email        String    @unique
+  id           String         @id @default(cuid())
+  email        String         @unique
   passwordHash String
   name         String
-  createdAt    DateTime  @default(now())
+  createdAt    DateTime       @default(now())
   sessions     Session[]
   visits       WebsiteVisit[]
 
@@ -34,24 +34,34 @@ model Session {
 
 // Platform user (registers publicly, gets access after admin approval)
 model User {
-  id           String        @id @default(cuid())
-  email        String        @unique
-  passwordHash String
-  firstName    String
-  lastName     String
-  phone        String?
-  institution  String?
-  status       String        @default("pending") // pending | approved | rejected
-  gdprConsent  Boolean       @default(false)
-  reviewedAt   DateTime?
-  reviewedBy   String?       // admin email that approved/rejected
-  lastLoginAt  DateTime?
-  createdAt    DateTime      @default(now())
-  updatedAt    DateTime      @updatedAt
-  sessions     UserSession[]
+  id                 String        @id @default(cuid())
+  email              String        @unique
+  passwordHash       String
+  firstName          String
+  lastName           String
+  phone              String?
+  institution        String?
+  country            String? // ISO 3166-1 alpha-2 code
+  specialty          String? // code from lib/medical-specialties.ts, or "other"
+  specialtyOther     String? // free text when specialty = "other"
+  healthProfessional Boolean       @default(false) // declared at sign-up
+  status             String        @default("pending") // pending | approved | rejected
+  gdprConsent        Boolean       @default(false) // accepted terms & privacy policy
+  termsAcceptedAt    DateTime?
+  // SCIPI membership, set manually by an admin
+  isMember           Boolean       @default(false)
+  memberType         String? // membru_activ | membru_asociat
+  memberUntil        DateTime?
+  reviewedAt         DateTime?
+  reviewedBy         String? // admin email that approved/rejected
+  lastLoginAt        DateTime?
+  createdAt          DateTime      @default(now())
+  updatedAt          DateTime      @updatedAt
+  sessions           UserSession[]
 
   @@index([status])
   @@index([createdAt])
+  @@index([isMember])
   @@map("users")
 }
 
@@ -67,12 +77,37 @@ model UserSession {
   @@map("user_sessions")
 }
 
+// Videos and files shown to approved users in the platform (stored privately in S3)
+model PlatformResource {
+  id              String   @id @default(cuid())
+  kind            String // video | file
+  titleRo         String
+  titleEn         String
+  descriptionRo   String?
+  descriptionEn   String?
+  fileName        String
+  mimeType        String
+  sizeBytes       BigInt
+  durationSeconds Int?
+  storageKey      String   @unique
+  uploadId        String? // S3 multipart upload id while uploading
+  status          String   @default("uploading") // uploading | ready
+  published       Boolean  @default(true)
+  sortOrder       Int      @default(0)
+  createdBy       String?
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([kind, status, published])
+  @@map("platform_resources")
+}
+
 model Partner {
   id            String   @id @default(cuid())
   name          String
-  nameEn        String?  // English translation
+  nameEn        String? // English translation
   description   String?
-  descriptionEn String?  // English translation
+  descriptionEn String? // English translation
   logoUrl       String?
   type          String
   websiteUrl    String?
@@ -89,13 +124,13 @@ model Partner {
 model Project {
   id                    String           @id @default(cuid())
   title                 String
-  titleEn               String?          // English translation
+  titleEn               String? // English translation
   slug                  String?          @unique
   shortDescription      String
-  shortDescriptionEn    String?          // English translation
+  shortDescriptionEn    String? // English translation
   detailedDescription   String?
-  detailedDescriptionEn String?          // English translation
-  imageUrl              String?          // Project cover image
+  detailedDescriptionEn String? // English translation
+  imageUrl              String? // Project cover image
   showImageOnDetail     Boolean          @default(true) // Show image on project detail page
   status                String?
   startDate             DateTime?
@@ -115,11 +150,11 @@ model Project {
 model ProjectSection {
   id              String               @id @default(cuid())
   projectId       String
-  title           String?              // Optional section title
-  titleEn         String?              // English translation
-  content         String?              // Rich text content
-  contentEn       String?              // English translation
-  backgroundColor String?              // Background color for the section
+  title           String? // Optional section title
+  titleEn         String? // English translation
+  content         String? // Rich text content
+  contentEn       String? // English translation
+  backgroundColor String? // Background color for the section
   displayOrder    Int                  @default(0)
   createdAt       DateTime             @default(now())
   updatedAt       DateTime             @updatedAt
@@ -132,14 +167,14 @@ model ProjectSection {
 }
 
 model ProjectSectionFile {
-  id              String          @id @default(cuid())
-  sectionId       String
-  fileName        String
-  fileUrl         String
-  fileSize        Int
-  mimeType        String
-  createdAt       DateTime        @default(now())
-  section         ProjectSection  @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  id        String         @id @default(cuid())
+  sectionId String
+  fileName  String
+  fileUrl   String
+  fileSize  Int
+  mimeType  String
+  createdAt DateTime       @default(now())
+  section   ProjectSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
 
   @@index([sectionId])
   @@map("project_section_files")
@@ -148,20 +183,20 @@ model ProjectSectionFile {
 model Event {
   id                    String              @id @default(cuid())
   title                 String
-  titleEn               String?             // English translation
+  titleEn               String? // English translation
   slug                  String?             @unique
   type                  String?
   shortDescription      String?
-  shortDescriptionEn    String?             // English translation
+  shortDescriptionEn    String? // English translation
   detailedDescription   String?
-  detailedDescriptionEn String?             // English translation
+  detailedDescriptionEn String? // English translation
   imageUrl              String?
   showImageOnDetail     Boolean             @default(true) // Show image on event detail page
   eventDate             DateTime?
-  dateText              String?             // For date ranges like "Iunie - August 2025"
-  dateTextEn            String?             // English translation (e.g., "June - August 2025")
+  dateText              String? // For date ranges like "Iunie - August 2025"
+  dateTextEn            String? // English translation (e.g., "June - August 2025")
   location              String?
-  locationEn            String?             // English translation
+  locationEn            String? // English translation
   displayOrder          Int                 @default(0)
   isActive              Boolean             @default(true)
   createdAt             DateTime            @default(now())
@@ -176,17 +211,17 @@ model Event {
 }
 
 model EventSection {
-  id              String              @id @default(cuid())
+  id              String             @id @default(cuid())
   eventId         String
-  title           String?             // Optional section title (e.g., "Course Description", "Programme")
-  titleEn         String?             // English translation
-  content         String?             // Rich text content
-  contentEn       String?             // English translation
-  backgroundColor String?             // Background color for the section (e.g., "white", "primary", "muted")
-  displayOrder    Int                 @default(0)
-  createdAt       DateTime            @default(now())
-  updatedAt       DateTime            @updatedAt
-  event           Event               @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  title           String? // Optional section title (e.g., "Course Description", "Programme")
+  titleEn         String? // English translation
+  content         String? // Rich text content
+  contentEn       String? // English translation
+  backgroundColor String? // Background color for the section (e.g., "white", "primary", "muted")
+  displayOrder    Int                @default(0)
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  event           Event              @relation(fields: [eventId], references: [id], onDelete: Cascade)
   files           EventSectionFile[]
 
   @@index([eventId])
@@ -195,14 +230,14 @@ model EventSection {
 }
 
 model EventSectionFile {
-  id              String        @id @default(cuid())
-  sectionId       String
-  fileName        String
-  fileUrl         String
-  fileSize        Int
-  mimeType        String
-  createdAt       DateTime      @default(now())
-  section         EventSection  @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  id        String       @id @default(cuid())
+  sectionId String
+  fileName  String
+  fileUrl   String
+  fileSize  Int
+  mimeType  String
+  createdAt DateTime     @default(now())
+  section   EventSection @relation(fields: [sectionId], references: [id], onDelete: Cascade)
 
   @@index([sectionId])
   @@map("event_section_files")
@@ -223,10 +258,10 @@ model EventRegistration {
 model Resource {
   id            String         @id @default(cuid())
   title         String
-  titleEn       String?        // English translation
+  titleEn       String? // English translation
   slug          String?        @unique
   description   String
-  descriptionEn String?        // English translation
+  descriptionEn String? // English translation
   url           String?
   type          String
   isActive      Boolean        @default(true)
@@ -271,7 +306,7 @@ model CarouselImage {
   id           String   @id @default(cuid())
   imageUrl     String
   alt          String
-  altEn        String?  // English translation
+  altEn        String? // English translation
   displayOrder Int      @default(0)
   isActive     Boolean  @default(true)
   createdAt    DateTime @default(now())
@@ -285,12 +320,12 @@ model CarouselImage {
 model News {
   id           String    @id @default(cuid())
   title        String
-  titleEn      String?   // English translation
+  titleEn      String? // English translation
   slug         String?   @unique // URL-friendly slug
   excerpt      String?
-  excerptEn    String?   // English translation
+  excerptEn    String? // English translation
   content      String?
-  contentEn    String?   // English translation
+  contentEn    String? // English translation
   linkType     String
   linkUrl      String?
   eventId      String?
@@ -351,42 +386,42 @@ model NewsletterSubscriber {
 }
 
 model WebsiteVisit {
-  id             String    @id @default(cuid())
-  adminId        String?
-  visitorId      String
+  id              String   @id @default(cuid())
+  adminId         String?
+  visitorId       String
   isAuthenticated Boolean  @default(false)
-  isNewVisitor   Boolean   @default(false)
-  path           String
-  query          String?
-  fullPath       String
-  host           String?
-  ipAddress      String?
-  userAgent      String?
-  browser        String?
+  isNewVisitor    Boolean  @default(false)
+  path            String
+  query           String?
+  fullPath        String
+  host            String?
+  ipAddress       String?
+  userAgent       String?
+  browser         String?
   operatingSystem String?
-  deviceType     String?
-  country        String?
-  region         String?
-  city           String?
-  referer        String?
-  refererHost    String?
-  source         String?
-  screenWidth    Int?
-  screenHeight   Int?
-  viewportWidth  Int?
-  viewportHeight Int?
-  language       String?
-  timezone       String?
-  platform       String?
-  pageTitle      String?
-  doNotTrack     Boolean?
-  utmSource      String?
-  utmMedium      String?
-  utmCampaign    String?
-  utmTerm        String?
-  utmContent     String?
-  visitedAt      DateTime  @default(now())
-  admin          Admin?    @relation(fields: [adminId], references: [id], onDelete: SetNull)
+  deviceType      String?
+  country         String?
+  region          String?
+  city            String?
+  referer         String?
+  refererHost     String?
+  source          String?
+  screenWidth     Int?
+  screenHeight    Int?
+  viewportWidth   Int?
+  viewportHeight  Int?
+  language        String?
+  timezone        String?
+  platform        String?
+  pageTitle       String?
+  doNotTrack      Boolean?
+  utmSource       String?
+  utmMedium       String?
+  utmCampaign     String?
+  utmTerm         String?
+  utmContent      String?
+  visitedAt       DateTime @default(now())
+  admin           Admin?   @relation(fields: [adminId], references: [id], onDelete: SetNull)
 
   @@index([visitedAt])
   @@index([path])

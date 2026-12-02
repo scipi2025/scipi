@@ -57,8 +57,12 @@ export async function registerUser(data: {
   firstName: string;
   lastName: string;
   phone?: string | null;
-  institution?: string | null;
-  gdprConsent: boolean;
+  institution: string;
+  country: string;
+  specialty: string;
+  specialtyOther?: string | null;
+  healthProfessional: boolean;
+  termsAccepted: boolean;
 }) {
   const passwordHash = await hashPassword(data.password);
   return prisma.user.create({
@@ -68,8 +72,13 @@ export async function registerUser(data: {
       firstName: data.firstName.trim(),
       lastName: data.lastName.trim(),
       phone: data.phone?.trim() || null,
-      institution: data.institution?.trim() || null,
-      gdprConsent: data.gdprConsent,
+      institution: data.institution.trim(),
+      country: data.country,
+      specialty: data.specialty,
+      specialtyOther: data.specialty === 'other' ? data.specialtyOther?.trim() || null : null,
+      healthProfessional: data.healthProfessional,
+      gdprConsent: data.termsAccepted,
+      termsAcceptedAt: data.termsAccepted ? new Date() : null,
       status: USER_STATUS.pending,
     },
   });
