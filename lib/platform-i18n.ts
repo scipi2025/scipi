@@ -5,12 +5,13 @@ import { useLanguage } from "./language-context";
 
 // Texts of the user platform (/platform). Account form labels come from language-context ("account.*").
 const ro = {
-  brand: "Platforma SCIPI",
+  brand: "Platformă e-learning",
   "nav.home": "Acasă",
   "nav.profile": "Date personale",
   "nav.membership": "Membru SCIPI",
   "nav.videos": "Video",
   "nav.files": "Fișiere",
+  "nav.partners": "Materiale parteneri",
   "nav.backToSite": "Înapoi la site",
   "nav.backToAdmin": "Înapoi la admin",
   "nav.logout": "Deconectare",
@@ -21,7 +22,8 @@ const ro = {
   "status.validUntil": "valabil până la",
 
   "home.welcome": "Bun venit",
-  "home.subtitle": "Contul tău în platforma SCIPI: înregistrări video, fișiere și datele tale de membru.",
+  "home.subtitle":
+    "Contul tău în platforma e-learning SCIPI: înregistrări video, fișiere, materiale de la parteneri și datele tale de membru.",
   "home.profile": "Vezi și editează datele de la înregistrare. Abonare la newsletter.",
   "home.membership": "Tipul de membru și valabilitatea statutului.",
   "home.membershipNone": "Nu ești încă membru. Află cum te poți înscrie.",
@@ -29,6 +31,8 @@ const ro = {
   "home.video1": "înregistrare disponibilă",
   "home.files": "fișiere disponibile",
   "home.file1": "fișier disponibil",
+  "home.partners": "materiale disponibile",
+  "home.partner1": "material disponibil",
   "home.open": "Deschide",
   adminPreview:
     "Vizualizezi platforma ca administrator. Datele personale și statutul de membru apar doar în conturile de utilizator.",
@@ -87,17 +91,26 @@ const ro = {
   "files.empty": "Nu există încă fișiere.",
   "files.open": "Deschide",
   "files.download": "Descarcă",
+
+  "partners.subtitle": "Materiale puse la dispoziție de partenerii SCIPI: înregistrări, documente și linkuri utile.",
+  "partners.empty": "Nu există încă materiale de la parteneri.",
+  "partners.other": "Alți parteneri",
+  "partners.website": "Website partener",
+  "partners.play": "Redă",
+  "partners.close": "Închide",
+  "partners.openLink": "Deschide linkul",
 } as const;
 
 export type PlatformTextKey = keyof typeof ro;
 
 const en: Record<PlatformTextKey, string> = {
-  brand: "SRIID Platform",
+  brand: "E-learning platform",
   "nav.home": "Home",
   "nav.profile": "Personal details",
   "nav.membership": "SRIID membership",
   "nav.videos": "Videos",
   "nav.files": "Files",
+  "nav.partners": "Partner materials",
   "nav.backToSite": "Back to website",
   "nav.backToAdmin": "Back to admin",
   "nav.logout": "Log out",
@@ -108,7 +121,8 @@ const en: Record<PlatformTextKey, string> = {
   "status.validUntil": "valid until",
 
   "home.welcome": "Welcome",
-  "home.subtitle": "Your SRIID platform account: video recordings, files and your membership details.",
+  "home.subtitle":
+    "Your account on the SRIID e-learning platform: video recordings, files, partner materials and your membership details.",
   "home.profile": "View and edit your registration details. Newsletter subscription.",
   "home.membership": "Your membership type and validity.",
   "home.membershipNone": "You are not a member yet. See how to join.",
@@ -116,6 +130,8 @@ const en: Record<PlatformTextKey, string> = {
   "home.video1": "recording available",
   "home.files": "files available",
   "home.file1": "file available",
+  "home.partners": "materials available",
+  "home.partner1": "material available",
   "home.open": "Open",
   adminPreview:
     "You are viewing the platform as an administrator. Personal details and membership status appear only in user accounts.",
@@ -174,6 +190,14 @@ const en: Record<PlatformTextKey, string> = {
   "files.empty": "There are no files yet.",
   "files.open": "Open",
   "files.download": "Download",
+
+  "partners.subtitle": "Materials provided by SRIID partners: recordings, documents and useful links.",
+  "partners.empty": "There are no partner materials yet.",
+  "partners.other": "Other partners",
+  "partners.website": "Partner website",
+  "partners.play": "Play",
+  "partners.close": "Close",
+  "partners.openLink": "Open link",
 };
 
 const dictionaries = { ro, en } as const;

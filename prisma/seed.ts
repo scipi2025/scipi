@@ -1,52 +1,58 @@
+/**
+ * Creates the two admin accounts (only if they don't exist yet) and some sample content.
+ *
+ *   SEED_ADMIN_PASSWORD='...' SEED_ADMIN2_PASSWORD='...' npm run db:seed
+ *
+ * Admin passwords are never kept in the code (the repository is public). When a variable is
+ * not set, a strong random password is generated and printed once: save it in a password
+ * manager. Run the seed in your own terminal, not in CI or a build, so the password stays out of logs.
+ * An admin that already exists is left untouched: re-running the seed never changes its password.
+ * Passwords are changed from the admin panel: "Schimbă parola" at the bottom of the sidebar.
+ */
+import { randomBytes } from 'crypto';
 import { prisma } from '@/lib/db';
-import bcrypt from 'bcryptjs';
+import { hashPassword } from '@/lib/auth';
 
+// Same minimum as "Schimbă parola" in the admin panel
+const MIN_PASSWORD_LENGTH = 10;
 
+const ADMINS = [
+  { email: 'admin@scipi.ro', name: 'SCIPI Admin', passwordEnv: 'SEED_ADMIN_PASSWORD' },
+  { email: 'web.scipi@yahoo.com', name: 'SCIPI Web Admin', passwordEnv: 'SEED_ADMIN2_PASSWORD' },
+];
+
+async function seedAdmin({ email, name, passwordEnv }: (typeof ADMINS)[number]) {
+  const existing = await prisma.admin.findUnique({ where: { email }, select: { id: true } });
+  if (existing) {
+    console.log(`ℹ️  Admin ${email} already exists: password left unchanged.`);
+    return;
+  }
+
+  const fromEnv = process.env[passwordEnv] || undefined; // empty counts as not set
+  if (fromEnv && fromEnv.length < MIN_PASSWORD_LENGTH) {
+    throw new Error(`${passwordEnv} must have at least ${MIN_PASSWORD_LENGTH} characters.`);
+  }
+  // 18 random bytes = 24 URL-safe characters
+  const password = fromEnv ?? randomBytes(18).toString('base64url');
+
+  await prisma.admin.create({
+    data: { email, name, passwordHash: await hashPassword(password) },
+  });
+
+  if (fromEnv) {
+    console.log(`✅ Created admin ${email} with the password from ${passwordEnv}.`);
+  } else {
+    console.log(`✅ Created admin ${email}. ${passwordEnv} is not set, generated password (shown only now):`);
+    console.log(`   ${password}`);
+  }
+}
 
 async function main() {
   console.log('🌱 Seeding database...');
 
-  // Create initial admin user
-  const adminEmail = 'admin@scipi.ro';
-  const adminPassword = 'admin123'; // Change this in production!
-  const passwordHash = await bcrypt.hash(adminPassword, 10);
-
-  const admin = await prisma.admin.upsert({
-    where: { email: adminEmail },
-    update: {},
-    create: {
-      email: adminEmail,
-      passwordHash: passwordHash,
-      name: 'SCIPI Admin',
-    },
-  });
-
-  console.log('✅ Created admin user:', {
-    email: admin.email,
-    name: admin.name,
-    password: adminPassword,
-  });
-
-  // Create second admin user
-  const adminEmail2 = 'web.scipi@yahoo.com';
-  const adminPassword2 = 'Scipiweb2025*';
-  const passwordHash2 = await bcrypt.hash(adminPassword2, 10);
-
-  const admin2 = await prisma.admin.upsert({
-    where: { email: adminEmail2 },
-    update: {},
-    create: {
-      email: adminEmail2,
-      passwordHash: passwordHash2,
-      name: 'SCIPI Web Admin',
-    },
-  });
-
-  console.log('✅ Created second admin user:', {
-    email: admin2.email,
-    name: admin2.name,
-    password: adminPassword2,
-  });
+  for (const admin of ADMINS) {
+    await seedAdmin(admin);
+  }
 
   // Create some sample partners
   const partners = await Promise.all([
@@ -135,12 +141,6 @@ async function main() {
   console.log('✅ Created sample resource:', resource.title);
 
   console.log('\n🎉 Seeding completed successfully!');
-  console.log('\n📝 Admin credentials:');
-  console.log(`   Admin 1 - Email: ${adminEmail}`);
-  console.log(`   Admin 1 - Password: ${adminPassword}`);
-  console.log(`   Admin 2 - Email: ${adminEmail2}`);
-  console.log(`   Admin 2 - Password: ${adminPassword2}`);
-  console.log('\n⚠️  Remember to change the admin password in production!');
 }
 
 main()
@@ -151,4 +151,3 @@ main()
   .finally(async () => {
     await prisma.$disconnect();
   });
-

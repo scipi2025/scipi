@@ -1,7 +1,7 @@
 "use client";
 
 import { useState, useEffect } from "react";
-import { Send, Trash2, Mail, UserX, UserCheck } from "lucide-react";
+import { Send, Trash2, Mail, UserX, UserCheck, FileSpreadsheet } from "lucide-react";
 import { format } from "date-fns";
 import { Button } from "@/components/ui/button";
 import {
@@ -121,19 +121,28 @@ export default function NewsletterSubscribersPage() {
           </div>
         </div>
 
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="mb-6">
-          <TabsList>
-            <TabsTrigger value="all">
-              Toți ({subscribers.length})
-            </TabsTrigger>
-            <TabsTrigger value="active">
-              Activi ({activeCount})
-            </TabsTrigger>
-            <TabsTrigger value="inactive">
-              Inactivi ({inactiveCount})
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
+        <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
+          <Tabs value={activeTab} onValueChange={setActiveTab}>
+            <TabsList>
+              <TabsTrigger value="all">
+                Toți ({subscribers.length})
+              </TabsTrigger>
+              <TabsTrigger value="active">
+                Activi ({activeCount})
+              </TabsTrigger>
+              <TabsTrigger value="inactive">
+                Inactivi ({inactiveCount})
+              </TabsTrigger>
+            </TabsList>
+          </Tabs>
+          {/* Downloads the subscribers of the selected tab */}
+          <Button asChild variant="outline" size="sm">
+            <a href={`/api/admin/export/newsletter?status=${activeTab}`} download>
+              <FileSpreadsheet className="mr-1 size-4" />
+              Export Excel
+            </a>
+          </Button>
+        </div>
 
         {loading ? (
           <div className="flex items-center justify-center py-8">

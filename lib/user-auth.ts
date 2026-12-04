@@ -63,6 +63,7 @@ export async function registerUser(data: {
   specialtyOther?: string | null;
   healthProfessional: boolean;
   termsAccepted: boolean;
+  language?: 'ro' | 'en';
 }) {
   const passwordHash = await hashPassword(data.password);
   return prisma.user.create({
@@ -79,6 +80,7 @@ export async function registerUser(data: {
       healthProfessional: data.healthProfessional,
       gdprConsent: data.termsAccepted,
       termsAcceptedAt: data.termsAccepted ? new Date() : null,
+      language: data.language === 'en' ? 'en' : 'ro',
       status: USER_STATUS.pending,
     },
   });

@@ -39,7 +39,7 @@ const translations: Record<Language, Record<string, string>> = {
     "nav.admin": "Admin",
     "nav.logout": "Deconectare",
     "nav.news": "Noutăți",
-    "nav.platform": "Platformă",
+    "nav.platform": "Platformă e-learning",
     "nav.login": "Autentificare",
 
     // Platform accounts (register / login)
@@ -57,14 +57,15 @@ const translations: Record<Language, Record<string, string>> = {
     "account.specialtyOtherOption": "Altă specialitate",
     "account.specialtyOther": "Specificați specialitatea",
     "account.login.title": "Autentificare",
-    "account.login.subtitle": "Intră în contul tău pentru a accesa platforma SCIPI.",
+    "account.login.subtitle": "Intră în contul tău pentru a accesa platforma e-learning SCIPI.",
     "account.login.submit": "Intră în cont",
     "account.login.loading": "Se conectează...",
     "account.login.noAccount": "Nu ai cont?",
     "account.login.registerLink": "Creează un cont",
+    "account.login.forgotPassword": "Ai uitat parola?",
     "account.register.title": "Creează un cont",
     "account.register.subtitle":
-      "După înregistrare, contul tău va fi verificat de un administrator. Vei putea intra pe platformă după aprobare.",
+      "După înregistrare, contul tău va fi verificat de un administrator. Vei putea intra pe platforma e-learning după aprobare.",
     "account.register.submit": "Trimite cererea de cont",
     "account.register.loading": "Se trimite...",
     "account.register.hasAccount": "Ai deja cont?",
@@ -78,12 +79,51 @@ const translations: Record<Language, Record<string, string>> = {
     "account.register.privacyLink": "Politica de confidențialitate",
     "account.register.success.title": "Cerere trimisă!",
     "account.register.success.text":
-      "Contul tău a fost creat și așteaptă aprobarea unui administrator. Pentru validare îți putem solicita informații suplimentare. După aprobare te poți autentifica cu emailul și parola alese.",
+      "Contul tău a fost creat și așteaptă aprobarea unui administrator. Pentru validare îți putem solicita informații suplimentare. După aprobare vei primi un email și te vei putea autentifica cu emailul și parola alese.",
+    "account.register.success.emailSent":
+      "Ți-am trimis un email de confirmare la {email}. Dacă nu îl găsești în câteva minute, verifică și folderul Spam.",
     "account.register.success.back": "Înapoi la pagina principală",
+    "account.forgot.title": "Ai uitat parola?",
+    "account.forgot.subtitle":
+      "Introdu adresa de email a contului tău și îți trimitem un link pentru a seta o parolă nouă.",
+    "account.forgot.submit": "Trimite linkul de resetare",
+    "account.forgot.loading": "Se trimite...",
+    "account.forgot.sentTitle": "Verifică-ți emailul",
+    "account.forgot.sent":
+      "Dacă există un cont cu această adresă, vei primi în câteva minute un email cu linkul de resetare a parolei. Verifică și folderul Spam.",
+    "account.forgot.validity": "Linkul este valabil 60 de minute și poate fi folosit o singură dată.",
+    "account.forgot.help": "Dacă emailul nu ajunge, scrie-ne la {email} și te ajutăm.",
+    "account.forgot.otherEmail": "Folosește altă adresă de email",
+    "account.forgot.backToLogin": "Înapoi la autentificare",
+    "account.forgot.remembered": "Ți-ai amintit parola?",
+    "account.reset.title": "Setează o parolă nouă",
+    "account.reset.subtitle": "Alege o parolă nouă pentru contul tău.",
+    "account.reset.newPassword": "Parola nouă",
+    "account.reset.passwordHint": "Minim {n} caractere",
+    "account.reset.submit": "Salvează parola nouă",
+    "account.reset.loading": "Se salvează...",
+    "account.reset.checking": "Se verifică linkul...",
+    "account.reset.success.title": "Parola a fost schimbată",
+    "account.reset.success.text":
+      "Te poți autentifica acum cu parola nouă. Din motive de securitate, contul a fost deconectat de pe toate dispozitivele.",
+    "account.reset.expired.title": "Linkul a expirat",
+    "account.reset.expired.text":
+      "Din motive de securitate, linkurile de resetare a parolei sunt valabile doar o perioadă limitată. Cere un link nou și folosește-l cât mai curând.",
+    "account.reset.used.title": "Linkul nu mai este valabil",
+    "account.reset.used.text":
+      "Acest link a fost deja folosit sau a fost înlocuit de un link mai nou. Folosește linkul din cel mai recent email primit sau cere un link nou.",
+    "account.reset.invalid.title": "Link invalid",
+    "account.reset.invalid.text":
+      "Linkul de resetare a parolei este invalid sau incomplet. Verifică dacă ai deschis linkul complet din email sau cere un link nou.",
+    "account.reset.missing.title": "Deschide linkul din email",
+    "account.reset.missing.text":
+      "Această pagină se deschide din linkul de resetare primit pe email. Apasă din nou butonul din email (de preferat în același browser) sau cere un link nou.",
+    "account.reset.requestNew": "Cere un link nou",
     "account.error.invalid_input": "Te rugăm să completezi corect toate câmpurile obligatorii.",
     "account.error.email_taken": "Există deja un cont cu acest email.",
     "account.error.password_mismatch": "Parolele nu coincid.",
     "account.error.password_short": "Parola trebuie să aibă minim 8 caractere.",
+    "account.error.password_short_admin": "Pentru conturile de administrator, parola trebuie să aibă minim 10 caractere.",
     "account.error.health_professional": "Trebuie să confirmi că ești profesionist în domeniul sănătății.",
     "account.error.terms": "Trebuie să accepți Termenii și condițiile și Politica de confidențialitate.",
     "account.error.specialty_other": "Te rugăm să specifici specialitatea medicală.",
@@ -93,6 +133,7 @@ const translations: Record<Language, Record<string, string>> = {
     "account.error.account_rejected":
       "Cererea ta de cont nu a fost aprobată. Pentru detalii, te rugăm să ne contactezi.",
     "account.error.server_error": "A apărut o eroare. Te rugăm să încerci din nou.",
+    "account.error.invalid_email": "Te rugăm să introduci o adresă de email validă.",
 
 
     // Homepage
@@ -370,7 +411,7 @@ const translations: Record<Language, Record<string, string>> = {
     "nav.admin": "Admin",
     "nav.logout": "Logout",
     "nav.news": "News",
-    "nav.platform": "Platform",
+    "nav.platform": "E-learning platform",
     "nav.login": "Log in",
 
     // Platform accounts (register / login)
@@ -388,14 +429,15 @@ const translations: Record<Language, Record<string, string>> = {
     "account.specialtyOtherOption": "Other specialty",
     "account.specialtyOther": "Please specify your specialty",
     "account.login.title": "Log in",
-    "account.login.subtitle": "Sign in to your account to access the SRIID platform.",
+    "account.login.subtitle": "Sign in to your account to access the SRIID e-learning platform.",
     "account.login.submit": "Log in",
     "account.login.loading": "Signing in...",
     "account.login.noAccount": "Don't have an account?",
     "account.login.registerLink": "Create an account",
+    "account.login.forgotPassword": "Forgot your password?",
     "account.register.title": "Create an account",
     "account.register.subtitle":
-      "After you register, your account will be reviewed by an administrator. You will be able to access the platform once it is approved.",
+      "After you register, your account will be reviewed by an administrator. You will be able to access the e-learning platform once it is approved.",
     "account.register.submit": "Submit account request",
     "account.register.loading": "Submitting...",
     "account.register.hasAccount": "Already have an account?",
@@ -409,12 +451,51 @@ const translations: Record<Language, Record<string, string>> = {
     "account.register.privacyLink": "Privacy Policy",
     "account.register.success.title": "Request submitted!",
     "account.register.success.text":
-      "Your account has been created and is awaiting approval by an administrator. We may ask you for additional information to validate it. Once approved, you can log in with the email and password you chose.",
+      "Your account has been created and is awaiting approval by an administrator. We may ask you for additional information to validate it. Once it is approved, you will receive an email and will be able to log in with the email and password you chose.",
+    "account.register.success.emailSent":
+      "We have sent a confirmation email to {email}. If you can't find it within a few minutes, please check your Spam folder.",
     "account.register.success.back": "Back to home page",
+    "account.forgot.title": "Forgot your password?",
+    "account.forgot.subtitle":
+      "Enter the email address of your account and we will send you a link to set a new password.",
+    "account.forgot.submit": "Send reset link",
+    "account.forgot.loading": "Sending...",
+    "account.forgot.sentTitle": "Check your email",
+    "account.forgot.sent":
+      "If an account exists for this address, you will receive an email with a password reset link within a few minutes. Please also check your Spam folder.",
+    "account.forgot.validity": "The link is valid for 60 minutes and can be used only once.",
+    "account.forgot.help": "If the email does not arrive, write to us at {email} and we will help you.",
+    "account.forgot.otherEmail": "Use another email address",
+    "account.forgot.backToLogin": "Back to log in",
+    "account.forgot.remembered": "Remembered your password?",
+    "account.reset.title": "Set a new password",
+    "account.reset.subtitle": "Choose a new password for your account.",
+    "account.reset.newPassword": "New password",
+    "account.reset.passwordHint": "At least {n} characters",
+    "account.reset.submit": "Save new password",
+    "account.reset.loading": "Saving...",
+    "account.reset.checking": "Checking the link...",
+    "account.reset.success.title": "Your password has been changed",
+    "account.reset.success.text":
+      "You can now log in with your new password. For security reasons, your account has been logged out on all devices.",
+    "account.reset.expired.title": "This link has expired",
+    "account.reset.expired.text":
+      "For security reasons, password reset links are valid only for a limited time. Request a new link and use it as soon as possible.",
+    "account.reset.used.title": "This link is no longer valid",
+    "account.reset.used.text":
+      "This link has already been used or has been replaced by a newer one. Use the link from the most recent email you received, or request a new link.",
+    "account.reset.invalid.title": "Invalid link",
+    "account.reset.invalid.text":
+      "This password reset link is invalid or incomplete. Make sure you opened the complete link from the email, or request a new link.",
+    "account.reset.missing.title": "Open the link from the email",
+    "account.reset.missing.text":
+      "This page opens from the password reset link you received by email. Click the button in the email again (preferably in the same browser), or request a new link.",
+    "account.reset.requestNew": "Request a new link",
     "account.error.invalid_input": "Please fill in all required fields correctly.",
     "account.error.email_taken": "An account with this email already exists.",
     "account.error.password_mismatch": "Passwords do not match.",
     "account.error.password_short": "The password must be at least 8 characters long.",
+    "account.error.password_short_admin": "Passwords for administrator accounts must be at least 10 characters long.",
     "account.error.health_professional": "You must confirm that you are a healthcare professional.",
     "account.error.terms": "You must accept the Terms and Conditions and the Privacy Policy.",
     "account.error.specialty_other": "Please specify your medical specialty.",
@@ -424,6 +505,7 @@ const translations: Record<Language, Record<string, string>> = {
     "account.error.account_rejected":
       "Your account request was not approved. Please contact us for details.",
     "account.error.server_error": "An error occurred. Please try again.",
+    "account.error.invalid_email": "Please enter a valid email address.",
 
 
     // Homepage
@@ -727,6 +809,12 @@ export function LanguageProvider({ children }: { children: ReactNode }) {
     localStorage.setItem("scipi-language", lang);
     notifyLanguageChange();
   }, []);
+
+  // Links in English e-mails carry ?lang=en, so they open in English on any device
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get("lang");
+    if ((requested === "ro" || requested === "en") && requested !== getLanguageSnapshot()) setLanguage(requested);
+  }, [setLanguage]);
 
   const t = useCallback((key: string): string => {
     return translations[language][key] || key;

@@ -13,22 +13,43 @@ import {
 import { getSignedUrl } from '@aws-sdk/s3-request-presigner';
 
 /**
- * Private S3 storage for platform videos and files.
+ * Private S3 storage for platform videos, files and uploaded partner materials.
  * Uploads go straight from the admin's browser to S3 (multipart, presigned parts),
  * so large videos never pass through the Next.js server. Viewers get short-lived
  * presigned GET URLs, which support HTTP Range (seeking) natively.
  *
  * Env: S3_BUCKET, S3_REGION, S3_ACCESS_KEY_ID, S3_SECRET_ACCESS_KEY
  *      S3_ENDPOINT (optional, for S3-compatible storage such as a local MinIO)
+ * Values are trimmed: a space or line break pasted into Vercel would otherwise break every signature.
  */
-const bucket = process.env.S3_BUCKET;
-const region = process.env.S3_REGION;
-const accessKeyId = process.env.S3_ACCESS_KEY_ID;
-const secretAccessKey = process.env.S3_SECRET_ACCESS_KEY;
-const endpoint = process.env.S3_ENDPOINT || undefined;
+const env = (name: string) => process.env[name]?.trim() || undefined;
+const bucket = env('S3_BUCKET');
+const region = env('S3_REGION');
+const accessKeyId = env('S3_ACCESS_KEY_ID');
+const secretAccessKey = env('S3_SECRET_ACCESS_KEY');
+const endpoint = env('S3_ENDPOINT');
 
 export function isStorageConfigured() {
   return Boolean(bucket && region && accessKeyId && secretAccessKey);
+}
+
+/**
+ * A failed S3 call, for the admin's error message (detail is shown as the technical code):
+ * - storage_error: S3 answered with a refusal; detail is the AWS error name (e.g. AccessDenied, InvalidAccessKeyId,
+ *   SignatureDoesNotMatch, NoSuchBucket, PermanentRedirect for a wrong region)
+ * - storage_unreachable: S3 never answered; detail is the network code (e.g. ENOTFOUND for a mistyped S3_REGION,
+ *   ECONNREFUSED, ECONNRESET)
+ * Null for errors that did not come from an S3 call. The SDK adds $metadata to network errors too (attempt count),
+ * but only an answer from S3 has an HTTP status.
+ */
+export function s3Failure(error: unknown): { error: 'storage_error' | 'storage_unreachable'; detail: string } | null {
+  if (!error || typeof error !== 'object' || !('$metadata' in error)) return null;
+  const { name, code, $metadata } = error as { name?: unknown; code?: unknown; $metadata?: { httpStatusCode?: number } };
+  const errorName = typeof name === 'string' ? name : 'Error';
+  if ($metadata?.httpStatusCode === undefined) {
+    return { error: 'storage_unreachable', detail: typeof code === 'string' ? code : errorName };
+  }
+  return { error: 'storage_error', detail: errorName };
 }
 
 let client: S3Client | null = null;

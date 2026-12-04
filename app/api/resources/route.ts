@@ -34,6 +34,12 @@ async function generateUniqueResourceSlug(title: string, excludeId?: string): Pr
 // GET /api/resources - List all resources
 export async function GET(request: NextRequest) {
   try {
+    // Admin only (the list includes inactive items): proxy.ts checks only the cookie's signature
+    const token = request.cookies.get('auth-token')?.value;
+    if (!token || !(await validateSession(token))) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     const { searchParams } = new URL(request.url);
     const type = searchParams.get('type');
     const isActive = searchParams.get('isActive');

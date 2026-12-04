@@ -6,7 +6,7 @@ import { getPlatformProfile, requirePlatformViewer } from "@/lib/platform-access
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Platforma",
+  title: "Platformă e-learning",
   robots: { index: false, follow: false },
 };
 

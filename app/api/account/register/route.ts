@@ -1,7 +1,12 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { after, NextRequest, NextResponse } from 'next/server';
+import type { User } from '@prisma/client';
 import { prisma } from '@/lib/db';
 import { normalizeEmail, registerUser } from '@/lib/user-auth';
 import { registerSchema } from '@/lib/account-validation';
+import { adminNotificationEmails, sendEmail } from '@/lib/email';
+import { SIGN_UP_EMAILS_PER_DAY, signUpEmailsInLastDay } from '@/lib/email-budget';
+import { adminNewRegistration, emailLanguage, registrationReceived } from '@/lib/email-templates';
+import { siteUrl } from '@/lib/site-url';
 
 // POST /api/account/register - public sign-up; the account stays "pending" until an admin approves it
 export async function POST(request: NextRequest) {
@@ -18,11 +23,42 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'email_taken' }, { status: 409 });
     }
 
-    await registerUser({ ...parsed.data, email });
+    const user = await registerUser({ ...parsed.data, email });
 
-    return NextResponse.json({ success: true, status: 'pending' }, { status: 201 });
+    // Confirmation to the user and notice to the SCIPI team, after the response. Over the daily budget (e.g. a
+    // script filling the form) nothing is sent and the page does not promise an e-mail: the account still waits
+    // for approval in Admin → Utilizatori Platformă
+    const emailSent = await withinSignUpEmailBudget(user);
+    if (emailSent) {
+      const site = siteUrl(request);
+      after(() => sendRegistrationEmails(user, site));
+    }
+
+    return NextResponse.json({ success: true, status: 'pending', emailSent }, { status: 201 });
   } catch (error) {
     console.error('Register error:', error);
     return NextResponse.json({ error: 'server_error' }, { status: 500 });
+  }
+}
+
+// The count includes this sign-up. The account already exists at this point: if the count fails, send anyway
+async function withinSignUpEmailBudget(user: User) {
+  try {
+    if ((await signUpEmailsInLastDay()) <= SIGN_UP_EMAILS_PER_DAY) return true;
+    console.error(`[email] daily limit for self-service e-mails (sign-ups) reached: no sign-up e-mails for ${user.email}`);
+    return false;
+  } catch (error) {
+    console.error('Sign-up e-mail budget error:', error);
+    return true;
+  }
+}
+
+// The account already exists at this point: e-mail problems are only logged
+async function sendRegistrationEmails(user: User, site: string) {
+  try {
+    await sendEmail({ to: user.email, ...registrationReceived(user, emailLanguage(user.language), site) });
+    await sendEmail({ to: adminNotificationEmails(), replyTo: user.email, ...adminNewRegistration(user, site) });
+  } catch (error) {
+    console.error('Registration e-mails error:', error);
   }
 }

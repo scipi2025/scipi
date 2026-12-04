@@ -1,6 +1,6 @@
 # Platforma: configurare Amazon S3
 
-Videoclipurile și fișierele din platformă (Admin → **Conținut Platformă**) se încarcă direct din browserul adminului în
+Videoclipurile și fișierele din platformă (Admin → **Platformă e-learning**) se încarcă direct din browserul adminului în
 un bucket S3 **privat**, în bucăți de 16 MB. Utilizatorii aprobați primesc linkuri temporare (6 ore) pentru redare sau
 descărcare. Fișierele nu trec prin Vercel și nu sunt publice.
 
@@ -80,7 +80,7 @@ S3 local de test (SeaweedFS în Docker), nu în producție.
 
 ## 6. După deploy
 
-Admin → **Conținut Platformă** → **Adaugă video**: se încarcă webinarul (`storage/platform/webinar-bun-venit.mp4`
+Admin → **Platformă e-learning** → **Adaugă video**: se încarcă webinarul (`storage/platform/webinar-bun-venit.mp4`
 local), cu titlurile și descrierile RO/EN. Fereastra trebuie lăsată deschisă până la 100%.
 
 ## Costuri orientative (eu-central-1)

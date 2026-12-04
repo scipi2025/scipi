@@ -15,9 +15,10 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
   if (!parsed.success) return NextResponse.json({ error: 'invalid_input' }, { status: 400 });
 
   const resource = await prisma.platformResource.findUnique({ where: { id } });
-  if (!resource || resource.status !== 'uploading' || !resource.uploadId) {
+  if (!resource || resource.status !== 'uploading' || !resource.uploadId || !resource.storageKey) {
     return NextResponse.json({ error: 'not_uploading' }, { status: 409 });
   }
+  const { storageKey, uploadId } = resource;
 
   const size = Number(resource.sizeBytes);
   const partCount = Math.ceil(size / partSizeFor(size));
@@ -29,7 +30,7 @@ export async function POST(request: NextRequest, { params }: { params: Promise<{
     const urls = await Promise.all(
       parsed.data.partNumbers.map(async (partNumber) => ({
         partNumber,
-        url: await presignUploadPart(resource.storageKey, resource.uploadId!, partNumber),
+        url: await presignUploadPart(storageKey, uploadId, partNumber),
       }))
     );
     return NextResponse.json({ urls });

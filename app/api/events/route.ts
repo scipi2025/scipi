@@ -47,6 +47,12 @@ async function generateUniqueEventSlug(title: string, excludeId?: string): Promi
 // GET /api/events - List all events
 export async function GET(request: NextRequest) {
   try {
+    // Admin only (the list includes inactive items): proxy.ts checks only the cookie's signature
+    const token = request.cookies.get('auth-token')?.value;
+    if (!token || !(await validateSession(token))) {
+      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+    }
+
     const { searchParams } = new URL(request.url);
     const includeSections = searchParams.get('includeSections') === 'true';
     const includeInactive = searchParams.get('includeInactive') === 'true';

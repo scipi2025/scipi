@@ -34,6 +34,9 @@ export function RegisterPageClient() {
   const [errorKey, setErrorKey] = useState("");
   const [isLoading, setIsLoading] = useState(false);
   const [success, setSuccess] = useState(false);
+  const [submittedEmail, setSubmittedEmail] = useState("");
+  // false when the site's daily limit for sign-up e-mails is reached: then no confirmation is sent
+  const [emailSent, setEmailSent] = useState(true);
 
   const update = (field: keyof typeof emptyForm) => (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) =>
     setForm((prev) => ({ ...prev, [field]: e.target.value }));
@@ -62,6 +65,8 @@ export function RegisterPageClient() {
         password: form.password,
         healthProfessional,
         termsAccepted,
+        // e-mails to the user are sent in the language used at sign-up
+        language,
       };
       const response = await fetch("/api/account/register", {
         method: "POST",
@@ -75,6 +80,8 @@ export function RegisterPageClient() {
         return;
       }
 
+      setSubmittedEmail(form.email.trim());
+      setEmailSent(data.emailSent !== false);
       setSuccess(true);
       setForm(emptyForm);
       setHealthProfessional(false);
@@ -87,6 +94,7 @@ export function RegisterPageClient() {
   };
 
   if (success) {
+    const [emailSentBefore, emailSentAfter = ""] = t("account.register.success.emailSent").split("{email}");
     return (
       <div className="max-w-7xl mx-auto px-4 py-12 md:px-6 md:py-16">
         <Card className="max-w-xl mx-auto border-green-200 bg-green-50">
@@ -97,6 +105,13 @@ export function RegisterPageClient() {
               </div>
               <h1 className="text-2xl font-bold">{t("account.register.success.title")}</h1>
               <p className="text-muted-foreground">{t("account.register.success.text")}</p>
+              {emailSent && (
+                <p className="text-muted-foreground">
+                  {emailSentBefore}
+                  <span className="font-medium text-foreground break-all">{submittedEmail}</span>
+                  {emailSentAfter}
+                </p>
+              )}
               <div className="flex flex-wrap justify-center gap-3 pt-2">
                 <Button asChild>
                   <Link href="/login">{t("account.register.loginLink")}</Link>

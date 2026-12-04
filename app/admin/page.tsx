@@ -102,7 +102,7 @@ export default async function AdminDashboardPage() {
             Bine ai revenit, {admin.name}!
           </h2>
           <p className="text-muted-foreground mt-2">
-            Aici este o prezentare generală a activității din platforma SCIPI.
+            Aici este o prezentare generală a activității de pe site-ul SCIPI.
           </p>
         </div>
 

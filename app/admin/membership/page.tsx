@@ -22,7 +22,7 @@ import {
 } from "@/components/ui/dialog";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
-import { CheckCircle2, XCircle, Eye, Trash2, Loader2 } from "lucide-react";
+import { CheckCircle2, XCircle, Eye, Trash2, Loader2, FileSpreadsheet } from "lucide-react";
 
 type MembershipApplication = {
   id: string;
@@ -338,7 +338,16 @@ export default function MembershipApplicationsPage() {
     <div className="flex flex-col h-full overflow-hidden">
       <AdminHeader title="Cereri de Membru" />
 
-      <div className="flex-1 overflow-auto p-6">
+      <div className="flex-1 overflow-auto p-6 space-y-4">
+        <div className="flex justify-end">
+          <Button asChild variant="outline" size="sm">
+            <a href="/api/admin/export/membership-applications" download>
+              <FileSpreadsheet className="mr-1 size-4" />
+              Export Excel
+            </a>
+          </Button>
+        </div>
+
         <Card>
           <CardContent className="pt-6">
             {isLoading ? (

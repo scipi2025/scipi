@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { ChevronRight, FileText, IdCard, PlayCircle, ShieldCheck, UserRound } from "lucide-react";
+import { ChevronRight, FileText, Handshake, IdCard, PlayCircle, ShieldCheck, UserRound } from "lucide-react";
 import { countLabel, usePlatformText, type PlatformTextKey } from "@/lib/platform-i18n";
 import { membershipState } from "@/lib/membership";
 import { MemberStatusBadge, type MembershipInfo } from "./MemberStatusBadge";
@@ -9,7 +9,7 @@ import { MemberStatusBadge, type MembershipInfo } from "./MemberStatusBadge";
 interface PlatformHomeProps {
   firstName: string;
   membership: MembershipInfo | null;
-  counts: { video: number; file: number };
+  counts: { video: number; file: number; partner: number };
 }
 
 export function PlatformHome({ firstName, membership, counts }: PlatformHomeProps) {
@@ -26,6 +26,12 @@ export function PlatformHome({ firstName, membership, counts }: PlatformHomeProp
     },
     { href: "/platform/videos", title: "nav.videos", text: countLabel(counts.video, pt("home.video1"), pt("home.videos"), language), icon: PlayCircle },
     { href: "/platform/files", title: "nav.files", text: countLabel(counts.file, pt("home.file1"), pt("home.files"), language), icon: FileText },
+    {
+      href: "/platform/partners",
+      title: "nav.partners",
+      text: countLabel(counts.partner, pt("home.partner1"), pt("home.partners"), language),
+      icon: Handshake,
+    },
   ];
 
   return (

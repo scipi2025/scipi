@@ -36,8 +36,11 @@ export default function proxy(request: NextRequest) {
       return response;
     }
 
-    // Token is valid, allow access
-    return NextResponse.next();
+    // Token is valid, allow access. The admin layout also checks the session in the database and, if it has
+    // ended, sends the browser to log in: tell it which page was opened, to come back to it afterwards
+    const headers = new Headers(request.headers);
+    headers.set('x-admin-path', `${pathname}${request.nextUrl.search}`);
+    return NextResponse.next({ request: { headers } });
   }
 
   // Protect admin API routes

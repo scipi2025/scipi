@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { ArrowLeft, FileText, Home, IdCard, LogOut, PlayCircle, ShieldCheck, UserRound } from "lucide-react";
+import { ArrowLeft, FileText, Handshake, Home, IdCard, LogOut, PlayCircle, ShieldCheck, UserRound } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { LanguageSelector } from "@/components/LanguageSelector";
 import { cn } from "@/lib/utils";
@@ -22,6 +22,7 @@ const navItems: { href: string; key: PlatformTextKey; icon: typeof Home }[] = [
   { href: "/platform/membership", key: "nav.membership", icon: IdCard },
   { href: "/platform/videos", key: "nav.videos", icon: PlayCircle },
   { href: "/platform/files", key: "nav.files", icon: FileText },
+  { href: "/platform/partners", key: "nav.partners", icon: Handshake },
 ];
 
 export function PlatformShell({ viewer, children }: { viewer: ShellViewer; children: React.ReactNode }) {

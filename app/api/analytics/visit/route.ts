@@ -31,6 +31,19 @@ function clampText(value: string | undefined, maxLength: number): string | null 
   return value.slice(0, maxLength);
 }
 
+/**
+ * Never store one-time tokens (a "token" parameter) in the visit statistics. Reset links carry theirs in the
+ * fragment, which never reaches this route; this also covers a link someone rewrote as ?token=...
+ */
+function withoutTokens(query: string | null): string | null {
+  if (!query) return query;
+  const params = new URLSearchParams(query.startsWith("?") ? query.slice(1) : query);
+  if (!params.has("token")) return query;
+  params.delete("token");
+  const rest = params.toString();
+  return rest ? `?${rest}` : null;
+}
+
 function getHostFromUrl(value: string | null): string | null {
   if (!value) return null;
   try {
@@ -45,7 +58,7 @@ export async function POST(request: NextRequest) {
     const body = (await request.json().catch(() => ({}))) as VisitPayload;
     const rawPath = body.pathname ?? "/";
     const path = normalizePath(rawPath);
-    const query = clampText(body.query, 1500);
+    const query = withoutTokens(clampText(body.query, 1500));
     const fullPath = query ? `${path}${query}` : path;
 
     if (path.startsWith("/api/") || path.startsWith("/_next/")) {

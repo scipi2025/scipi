@@ -1,5 +1,6 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname, useRouter } from "next/navigation";
@@ -11,6 +12,7 @@ import {
   BookOpen,
   Mail,
   LogOut,
+  KeyRound,
   Home,
   UserPlus,
   UserCheck,
@@ -32,6 +34,7 @@ import {
   SidebarMenuButton,
   SidebarRail,
 } from "@/components/ui/sidebar";
+import { ChangePasswordDialog } from "@/components/admin/change-password-dialog";
 
 interface AdminSidebarProps {
   admin: {
@@ -58,7 +61,7 @@ const navigationItems = [
     icon: UserCheck,
   },
   {
-    title: "Conținut Platformă",
+    title: "Platformă e-learning",
     href: "/admin/platform",
     icon: MonitorPlay,
   },
@@ -112,6 +115,7 @@ const navigationItems = [
 export function AdminSidebar({ admin }: AdminSidebarProps) {
   const pathname = usePathname();
   const router = useRouter();
+  const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
 
   const handleLogout = async () => {
     try {
@@ -201,6 +205,16 @@ export function AdminSidebar({ admin }: AdminSidebarProps) {
           </SidebarMenuItem>
           <SidebarMenuItem>
             <SidebarMenuButton
+              onClick={() => setPasswordDialogOpen(true)}
+              tooltip="Schimbă parola"
+              className="h-10 text-base text-muted-foreground hover:text-foreground cursor-pointer"
+            >
+              <KeyRound className="size-5" />
+              <span>Schimbă parola</span>
+            </SidebarMenuButton>
+          </SidebarMenuItem>
+          <SidebarMenuItem>
+            <SidebarMenuButton
               onClick={handleLogout}
               className="h-10 text-base text-muted-foreground hover:text-foreground cursor-pointer"
             >
@@ -209,6 +223,11 @@ export function AdminSidebar({ admin }: AdminSidebarProps) {
             </SidebarMenuButton>
           </SidebarMenuItem>
         </SidebarMenu>
+        <ChangePasswordDialog
+          email={admin.email}
+          open={passwordDialogOpen}
+          onOpenChange={setPasswordDialogOpen}
+        />
       </SidebarFooter>
 
       <SidebarRail />

@@ -1,9 +1,12 @@
-import { NextRequest, NextResponse } from 'next/server';
+import { after, NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 import { prisma } from '@/lib/db';
 import { validateSession } from '@/lib/auth';
 import { deleteAllUserSessions, USER_STATUS } from '@/lib/user-auth';
 import { memberTypeValues } from '@/lib/membership';
+import { sendEmail } from '@/lib/email';
+import { accountApproved, emailLanguage } from '@/lib/email-templates';
+import { siteUrl } from '@/lib/site-url';
 
 const publicFields = {
   id: true,
@@ -93,19 +96,34 @@ export async function PUT(request: NextRequest) {
     }
 
     const { id, status } = parsed.data;
-    const user = await prisma.user.update({
-      where: { id },
+    const approving = status === USER_STATUS.approved;
+    // Approving changes only an account that is not approved yet: if two admins approve it at the same
+    // time (or a request is retried), exactly one request changes it and sends the e-mail
+    const { count } = await prisma.user.updateMany({
+      where: approving ? { id, status: { not: USER_STATUS.approved } } : { id },
       data: {
         status,
         reviewedAt: status === USER_STATUS.pending ? null : new Date(),
         reviewedBy: status === USER_STATUS.pending ? null : session.admin.email,
       },
-      select: publicFields,
     });
 
+    const updated = await prisma.user.findUnique({ where: { id }, select: { ...publicFields, language: true } });
+    if (!updated) return NextResponse.json({ error: 'Utilizatorul nu există' }, { status: 404 });
+    const { language, ...user } = updated;
+
     // Access revoked: end any active sessions immediately
-    if (status !== USER_STATUS.approved) {
+    if (!approving) {
       await deleteAllUserSessions(id);
+    }
+
+    // Just approved: tell the user, in the language chosen at sign-up (no e-mail for a rejection)
+    if (approving && count === 1) {
+      const site = siteUrl(request);
+      const lang = emailLanguage(language);
+      after(async () => {
+        await sendEmail({ to: user.email, ...accountApproved(user, lang, site) });
+      });
     }
 
     return NextResponse.json(user);
@@ -164,7 +182,10 @@ export async function DELETE(request: NextRequest) {
     const id = new URL(request.url).searchParams.get('id');
     if (!id) return NextResponse.json({ error: 'User ID is required' }, { status: 400 });
 
-    await prisma.user.delete({ where: { id } });
+    await prisma.$transaction([
+      prisma.passwordResetToken.deleteMany({ where: { accountType: 'user', accountId: id } }),
+      prisma.user.delete({ where: { id } }),
+    ]);
     return NextResponse.json({ success: true });
   } catch (error) {
     console.error('Error deleting user:', error);

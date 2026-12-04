@@ -28,13 +28,17 @@ async function generateUniqueNewsSlug(title: string, excludeId?: string): Promis
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
-    const activeOnly = searchParams.get('active') === 'true';
     const slug = searchParams.get('slug');
+
+    // Inactive (unpublished) news only for admins: everyone else gets the published ones
+    const token = request.cookies.get('auth-token')?.value;
+    const isAdmin = Boolean(token && (await validateSession(token)));
+    const activeOnly = !isAdmin || searchParams.get('active') === 'true';
 
     // If slug is provided, return single news item
     if (slug) {
-      const newsItem = await prisma.news.findUnique({
-        where: { slug },
+      const newsItem = await prisma.news.findFirst({
+        where: { slug, ...(activeOnly && { isActive: true }) },
         include: {
           event: { select: { id: true, slug: true, title: true } },
           project: { select: { id: true, slug: true, title: true } },

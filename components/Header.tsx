@@ -157,7 +157,7 @@ export function Header() {
       <header className="fixed top-0 left-0 right-0 z-50 h-16 bg-white/95 backdrop-blur-sm border-b shadow-sm">
         <div className="max-w-7xl mx-auto h-full px-4 flex items-center justify-between">
           {/* Logo on left */}
-          <Link href="/" className="flex items-center">
+          <Link href="/" className="flex shrink-0 items-center">
             <Image
               src="/logo_no_bg.png"
               alt="SCIPI Logo"
@@ -167,8 +167,9 @@ export function Header() {
             />
           </Link>
 
-          {/* Desktop Navigation - center */}
-          <nav className="hidden md:flex items-center gap-1 pl-4">
+          {/* Desktop Navigation - center. From xl only: below that its items (more of them when logged in) do not
+              fit next to the logo, so the mobile menu is used */}
+          <nav className="hidden xl:flex items-center gap-1 pl-4">
             {navigationItems.map((item) => {
               if (item.items) {
                 // Dropdown menu for items with subitems
@@ -236,7 +237,7 @@ export function Header() {
               <Link
                 href="/platform"
                 className={cn(
-                  "flex items-center gap-1 px-3 py-2 text-sm font-medium rounded-md transition-colors",
+                  "flex items-center gap-1 px-3 py-2 text-sm font-medium rounded-md whitespace-nowrap transition-colors",
                   pathname.startsWith("/platform")
                     ? "bg-primary text-primary-foreground"
                     : "text-primary bg-primary/10 hover:bg-primary/20"
@@ -312,7 +313,7 @@ export function Header() {
           <Button
             variant="ghost"
             size="icon"
-            className="md:hidden"
+            className="xl:hidden"
             onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
           >
             {mobileMenuOpen ? (
@@ -325,7 +326,7 @@ export function Header() {
 
         {/* Mobile Navigation Menu */}
         {mobileMenuOpen && (
-          <div className="md:hidden absolute top-16 left-0 right-0 bg-white border-b shadow-lg">
+          <div className="xl:hidden absolute top-16 left-0 right-0 bg-white border-b shadow-lg">
             <nav className="max-w-7xl mx-auto px-4 py-4 flex flex-col gap-1">
               {navigationItems.map((item) => {
                 if (item.items) {

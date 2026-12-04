@@ -28,6 +28,11 @@ export async function PUT(request: NextRequest) {
       data: { passwordHash: await hashPassword(parsed.data.newPassword) },
     }),
     prisma.userSession.deleteMany({ where: { userId: user.id, token: { not: auth.token } } }),
+    // Reset links sent earlier no longer apply
+    prisma.passwordResetToken.updateMany({
+      where: { accountType: 'user', accountId: user.id, usedAt: null },
+      data: { usedAt: new Date() },
+    }),
   ]);
   return NextResponse.json({ success: true });
 }

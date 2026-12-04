@@ -27,6 +27,8 @@ export const registerSchema = z
     password: z.string().min(8).max(200),
     healthProfessional: z.literal(true),
     termsAccepted: z.literal(true),
+    // site language at sign-up: the language of the e-mails sent to the user
+    language: z.enum(['ro', 'en']).default('ro'),
   })
   .refine(otherSpecialtyFilled, { path: ['specialtyOther'] });
 

@@ -12,8 +12,22 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
+/**
+ * The page to open after logging in, only if it is on this site. Browsers read "\" as "/" and drop tabs and
+ * line breaks, so "/\evil.example" or "/<TAB>/evil.example" would lead to another site: such values are refused,
+ * and the rest must resolve to this site's origin. Parsing also removes "." and ".." segments, so "/.//evil.example"
+ * comes out as "//evil.example", which a browser opens as another site: the result must not start with "//" either.
+ */
 function safeNext(next: string | undefined) {
-  return next && next.startsWith("/") && !next.startsWith("//") ? next : null;
+  if (!next || !next.startsWith("/") || /[\\\u0000-\u001f\u007f]/.test(next)) return null;
+  const base = "https://scipi.invalid";
+  try {
+    const url = new URL(next, base);
+    const path = `${url.pathname}${url.search}${url.hash}`;
+    return url.origin === base && !path.startsWith("//") ? path : null;
+  } catch {
+    return null;
+  }
 }
 
 /** Single login page for admins and platform users. */
